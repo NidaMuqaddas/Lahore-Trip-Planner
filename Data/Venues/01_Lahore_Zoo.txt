@@ -1,0 +1,8 @@
+ID: 01
+Name: Lahore Zoo
+Type: Outdoor
+Hours:09:00am to 05:00pm ( Monday to Sunday)
+Fee :100PKR for local,
+     Free for kids under 3yrs and for 60+ aged  people  
+Visit duration:90 minutes
+Notes: Located on Mall Road, Aquarium and reptile house has extra charges.

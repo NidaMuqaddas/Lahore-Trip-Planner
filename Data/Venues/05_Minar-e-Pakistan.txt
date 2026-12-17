@@ -1,0 +1,7 @@
+ID: 05
+Name: Minar-e-Pakistan
+Type: Outdoor
+Hours:08:00am to 10:00pm (Monday to Sunday)
+Fee :0PKR  
+Visit duration:45 minutes
+Notes: Inside greater Iqbal Park. Climbing inside the tower is restricted.

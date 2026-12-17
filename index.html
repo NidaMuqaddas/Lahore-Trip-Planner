@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lahore Day-Trip Planner</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; background: #f1f5f9; color: #1e293b; }
+    .panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    textarea { width: 100%; height: 80px; padding: 10px; border-radius: 6px; border: 1px solid #94a3b8; font-size: 15px; box-sizing: border-box; }
+    .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; flex-wrap: wrap; }
+    button { background: #1d4ed8; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .columns { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; font-size: 14px; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 999px; font-size: 12px; margin: 4px 6px 0 0; }
+    .alert { background: #fef3c7; border-left: 4px solid #d97706; padding: 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>Lahore Trip Planner</h2>
+  <div class="panel">
+    <textarea id="question">Plan a Saturday visit from 10:00 to 14:00 for up to PKR 2,000 per person. Include one indoor stop.</textarea>
+    <div class="bar">
+      <label><input type="checkbox" id="searchToggle" /> Check live web sources for official hours &amp; closures</label>
+      <button onclick="runPlanner()">Build Itinerary</button>
+    </div>
+  </div>
+
+  <div id="resultsArea" class="columns" style="display:none;">
+    <div class="panel" id="schedulePanel"></div>
+    <div class="panel" id="webPanel"></div>
+  </div>
+
+  <script>
+    async function runPlanner() {
+      const question = document.getElementById("question").value;
+      const search = document.getElementById("searchToggle").checked;
+      const area = document.getElementById("resultsArea");
+      const sched = document.getElementById("schedulePanel");
+      const web = document.getElementById("webPanel");
+
+      area.style.display = "grid";
+      sched.innerHTML = "<p>Validating route against saved schedules...</p>";
+      web.innerHTML = "<p>Loading notices...</p>";
+
+      try {
+        const apiUrl = "http://127.0.0.1:8000" + "/api/plan";
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, search })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Server error");
+
+        const it = data.itinerary;
+        if (it.status === "valid") {
+          const rows = it.stops.map(s => `
+            <tr>
+              <td><strong>${s.name}</strong><br><small>${s.type}</small></td>
+              <td>${s.arrival} – ${s.departure}</td>
+              <td>${s.travel_from_prev_min} min (PKR ${s.leg_travel_cost_pkr})</td>
+              <td>PKR ${s.ticket_fee_pkr}</td>
+            </tr>`).join("");
+
+          sched.innerHTML = `
+            <h3>Validated Route</h3>
+            <p><small><em>${it.disclaimer}</em></small></p>
+            <table>
+              <thead><tr><th>Venue</th><th>Time</th><th>Travel</th><th>Ticket</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <p><strong>Total Travel:</strong> ${it.total_travel_minutes} mins &nbsp;|&nbsp; <strong>Estimated Total:</strong> PKR ${it.total_estimated_cost_pkr} / person</p>
+            <div><strong>Saved Venue Cards Used:</strong><br>${it.venue_cards_used.map(c => `<span class="tag">${c}</span>`).join("")}</div>
+          `;
+        } else {
+          sched.innerHTML = `
+            <div class="alert">
+              <strong>No Valid Route Found</strong>
+              <p>${it.message}</p>
+              <ul>${it.reasons.map(r => `<li>${r}</li>`).join("")}</ul>
+            </div>`;
+        }
+
+        const ws = data.web_search;
+        if (!ws.enabled) {
+          web.innerHTML = `<h3>Official Notices</h3><p><small>Live search is turned off. Tick the checkbox above to verify official hours or closures.</small></p>`;
+        } else if (ws.error) {
+          web.innerHTML = `<h3>Official Notices</h3><p class="alert">${ws.error}</p>`;
+        } else {
+          web.innerHTML = `<h3>Live Official Notices</h3>` + ws.results.map(r => `
+            <div style="margin-bottom:14px;">
+              <a href="${r.url}" target="_blank"><strong>${r.title}</strong></a>
+              <p style="font-size:13px; color:#334155;">${r.excerpt}</p>
+            </div>`).join("");
+        }
+      } catch (err) {
+        sched.innerHTML = `<div class="alert"><strong>Error:</strong> ${err.message}</div>`;
+        web.innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>

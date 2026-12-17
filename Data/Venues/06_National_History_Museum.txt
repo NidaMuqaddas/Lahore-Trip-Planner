@@ -1,0 +1,8 @@
+ID: 06
+Name: National History Museum
+Type: Indoor
+Hours:10:00am to 06:00pm (Tuesday to Friday),
+      11:00am to 07:00pm (Saturday to Sunday),Closed on Mondays
+Fee :80PKR  (Extra train charges)
+Visit duration:60 minutes
+Notes: Located Inside greater Iqbal Park. it is air-conditioned digital museum featuring holograms, partition history and also VR experience. 

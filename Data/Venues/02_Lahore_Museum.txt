@@ -1,0 +1,9 @@
+ID: 02
+Name: Lahore Museum
+Type: Indoor
+Hours:09:00 to 16:00 ( Closed on Fridays and the first Monday of each month)
+Fee :50PKR for local,
+     20PKR for students,
+     1000PKR for Foreigners 
+Visit duration:90 minutes
+Notes: Located on Mall Road, has historic background related to Islamic and Mughal architecture and Gandhara civilization.
